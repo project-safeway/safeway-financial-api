@@ -13,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -51,7 +52,7 @@ class DeletarPagamentoUseCaseImplTest {
         @DisplayName("Deve deletar pagamento com sucesso")
         void deveDeletarPagamentoComSucesso() {
             PagamentoDTO dto = new PagamentoDTO(
-                    pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                    pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
             );
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);

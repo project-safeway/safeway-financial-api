@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -54,7 +55,7 @@ class AtualizarPagamentoUseCaseImplTest {
         @DisplayName("Deve atualizar todos os campos do pagamento com sucesso")
         void deveAtualizarTodosCamposComSucesso() {
             AtualizarPagamentoUseCase.Input input = new AtualizarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 4, 1), 200.0, "Pagamento atualizado"
+                    LocalDate.of(2026, 4, 1), new BigDecimal("200.00"), "Pagamento atualizado"
             );
             PagamentoDTO dtoExistente = criarPagamentoDTO();
             Pagamento pagamentoExistente = criarPagamento();
@@ -68,7 +69,7 @@ class AtualizarPagamentoUseCaseImplTest {
 
             assertThat(resultado).isNotNull();
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.of(2026, 4, 1));
-            assertThat(resultado.valorPagamento()).isEqualTo(200.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("200.00"));
             assertThat(resultado.descricao()).isEqualTo("Pagamento atualizado");
             verify(pagamentoRepository).salvar(any(Pagamento.class));
         }
@@ -90,7 +91,7 @@ class AtualizarPagamentoUseCaseImplTest {
             PagamentoDTO resultado = atualizarPagamentoUseCase.atualizarPagamento(pagamentoId, input, usuarioId);
 
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.of(2026, 5, 10));
-            assertThat(resultado.valorPagamento()).isEqualTo(150.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
             assertThat(resultado.descricao()).isEqualTo("Pagamento de luz");
         }
 
@@ -98,7 +99,7 @@ class AtualizarPagamentoUseCaseImplTest {
         @DisplayName("Deve atualizar apenas o valor de pagamento")
         void deveAtualizarApenasValorPagamento() {
             AtualizarPagamentoUseCase.Input input = new AtualizarPagamentoUseCase.Input(
-                    null, 300.0, null
+                    null, new BigDecimal("300.00"), null
             );
             PagamentoDTO dtoExistente = criarPagamentoDTO();
             Pagamento pagamentoExistente = criarPagamento();
@@ -110,7 +111,7 @@ class AtualizarPagamentoUseCaseImplTest {
 
             PagamentoDTO resultado = atualizarPagamentoUseCase.atualizarPagamento(pagamentoId, input, usuarioId);
 
-            assertThat(resultado.valorPagamento()).isEqualTo(300.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("300.00"));
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.of(2026, 3, 1));
             assertThat(resultado.descricao()).isEqualTo("Pagamento de luz");
         }
@@ -133,7 +134,7 @@ class AtualizarPagamentoUseCaseImplTest {
 
             assertThat(resultado.descricao()).isEqualTo("Nova descrição");
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.of(2026, 3, 1));
-            assertThat(resultado.valorPagamento()).isEqualTo(150.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
         }
 
         @Test
@@ -153,7 +154,7 @@ class AtualizarPagamentoUseCaseImplTest {
             PagamentoDTO resultado = atualizarPagamentoUseCase.atualizarPagamento(pagamentoId, input, usuarioId);
 
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.of(2026, 3, 1));
-            assertThat(resultado.valorPagamento()).isEqualTo(150.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
             assertThat(resultado.descricao()).isEqualTo("Pagamento de luz");
             verify(pagamentoRepository).salvar(any(Pagamento.class));
         }
@@ -167,7 +168,7 @@ class AtualizarPagamentoUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando usuário está inativo")
         void deveLancarExcecaoQuandoUsuarioInativo() {
             AtualizarPagamentoUseCase.Input input = new AtualizarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 4, 1), 200.0, "Atualizado"
+                    LocalDate.of(2026, 4, 1), new BigDecimal("200.00"), "Atualizado"
             );
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
@@ -182,13 +183,13 @@ class AtualizarPagamentoUseCaseImplTest {
 
     private PagamentoDTO criarPagamentoDTO() {
         return new PagamentoDTO(
-                pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
         );
     }
 
     private Pagamento criarPagamento() {
         return new Pagamento(
-                pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
         );
     }
 }

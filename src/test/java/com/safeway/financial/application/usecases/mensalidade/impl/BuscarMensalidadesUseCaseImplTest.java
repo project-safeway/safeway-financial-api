@@ -20,6 +20,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -113,7 +114,7 @@ class BuscarMensalidadesUseCaseImplTest {
             Mensalidade m1 = criarMensalidadePendentes();
             Mensalidade m2 = new Mensalidade(
                     UUID.randomUUID(), alunoId, "João Silva", LocalDate.of(2026, 2, 15),
-                    300.0, StatusPagamento.ATRASADO, null, null
+                    new BigDecimal("300.00"), StatusPagamento.ATRASADO, null, null
             );
             Page<Mensalidade> mensalidadesPage = new PageImpl<>(List.of(m1, m2));
 
@@ -153,7 +154,7 @@ class BuscarMensalidadesUseCaseImplTest {
     private Mensalidade criarMensalidadePendentes() {
         return new Mensalidade(
                 UUID.randomUUID(), alunoId, "João Silva", LocalDate.now().plusDays(30),
-                500.0, StatusPagamento.PENDENTE, null, null
+                new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null
         );
     }
 }
