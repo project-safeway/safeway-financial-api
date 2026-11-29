@@ -36,4 +36,13 @@ rabbitmq:
 jwt:
   allow-ephemeral-keys: true
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    rabbit:
+      enabled: false
+
 

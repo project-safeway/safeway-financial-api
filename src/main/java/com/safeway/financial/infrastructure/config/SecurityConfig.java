@@ -116,6 +116,7 @@ public class SecurityConfig {
                         auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml").authenticated();
                     }
 
+                    auth.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
                     auth.anyRequest().authenticated();
                 })
                 .csrf(AbstractHttpConfigurer::disable)

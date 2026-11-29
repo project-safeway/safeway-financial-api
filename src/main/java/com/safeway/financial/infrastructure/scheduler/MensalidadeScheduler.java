@@ -6,6 +6,7 @@ import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ public class MensalidadeScheduler {
     private final AlunoGateway alunoGateway;
 
     @Scheduled(cron = "0 0 0 1 * *")
+    @SchedulerLock(name = "mensalidade_gerar_mensal", lockAtMostFor = "15m", lockAtLeastFor = "1m")
     @Transactional
     public void gerarMensalidade() {
         log.info("Iniciando geração de mensalidades do mês");
@@ -58,10 +60,6 @@ public class MensalidadeScheduler {
         }
 
         if (!mensalidadesParaCriar.isEmpty()) {
-            // WARN: Ele vai funcionar normal, mas em casos que possamos ter mais de uma instacia do scheduler rodando,
-            // pode gerar mensalidades duplicadas
-            // A melhor forma de evitar isso seria com uma constraint,
-            // mas temos que decidir a regra se ele pode criar mais de uma pra mensalidade pra mesma data
             mensalidadeRepository.salvarTodos(mensalidadesParaCriar);
             log.info("Finalizada geração de mensalidades. Total de mensalidades geradas: {}", mensalidadesParaCriar.size());
         } else {
@@ -79,6 +77,7 @@ public class MensalidadeScheduler {
     }
 
     @Scheduled(cron = "0 0 0 * * *")
+    @SchedulerLock(name = "mensalidade_atualizar_atrasadas", lockAtMostFor = "10m", lockAtLeastFor = "30s")
     @Transactional
     public void atualizarStatusMensalidades() {
         log.info("Iniciando atualizar status mensalidades");

@@ -45,6 +45,14 @@ spring:
         initial-interval: 1000
         max-attempts: 3
 
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: ${FEIGN_CONNECT_TIMEOUT_MS:3000}
+            read-timeout: ${FEIGN_READ_TIMEOUT_MS:10000}
+
 rabbitmq:
   exchanges:
     aluno: aluno.exchange
@@ -68,6 +76,7 @@ jwt:
 safeway:
   core:
     url: ${SAFEWAY_CORE_URL:http://localhost:8080}
+    usuario-cache-ttl-seconds: ${SAFEWAY_USUARIO_CACHE_TTL_SECONDS:60}
   docs:
     public: ${SAFEWAY_DOCS_PUBLIC:false}
   cors:
@@ -79,3 +88,14 @@ auth:
     token-endpoint: ${AUTH_SERVICE_TOKEN_ENDPOINT:/auth/v2/token/service}
     client-id: ${AUTH_SERVICE_CLIENT_ID:safeway-core}
     client-secret: ${AUTH_SERVICE_CLIENT_SECRET:change-me}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never

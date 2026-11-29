@@ -2,6 +2,7 @@ package com.safeway.financial.infrastructure.scheduler;
 
 import com.safeway.financial.application.ports.output.AlunoGateway;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,10 +32,14 @@ class MensalidadeSchedulerTest {
     private MensalidadeScheduler scheduler;
 
     @Test
-    @DisplayName("atualizarStatusMensalidades deve ser @Transactional e acionar atualização em lote")
+    @DisplayName("atualizarStatusMensalidades deve ser @Transactional, usar @SchedulerLock e acionar atualização em lote")
     void deveSerTransacionalEAtualizarMensalidadesAtrasadas() throws NoSuchMethodException {
-        Method method = MensalidadeScheduler.class.getMethod("atualizarStatusMensalidades");
-        assertThat(method.isAnnotationPresent(Transactional.class)).isTrue();
+        Method atualizarMethod = MensalidadeScheduler.class.getMethod("atualizarStatusMensalidades");
+        Method gerarMethod = MensalidadeScheduler.class.getMethod("gerarMensalidade");
+
+        assertThat(atualizarMethod.isAnnotationPresent(Transactional.class)).isTrue();
+        assertThat(atualizarMethod.isAnnotationPresent(SchedulerLock.class)).isTrue();
+        assertThat(gerarMethod.isAnnotationPresent(SchedulerLock.class)).isTrue();
 
         when(mensalidadeRepository.atualizarStatusParaAtrasado(any(LocalDate.class))).thenReturn(3);
 
