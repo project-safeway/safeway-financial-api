@@ -6,7 +6,7 @@ import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadeP
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.ValorDescontoNotValidException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,7 +123,7 @@ class AplicarDescontoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, new BigDecimal("50.00"), usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).salvar(any());

@@ -3,6 +3,7 @@ package com.safeway.financial.application.usecases.pagamento.impl;
 import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.BuscarPagamentoPorIdUseCase;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -76,7 +77,7 @@ class DeletarPagamentoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> deletarPagamentoUseCase.deletarPagamento(pagamentoId, usuarioId))
-                    .isInstanceOf(RuntimeException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).deletar(any());

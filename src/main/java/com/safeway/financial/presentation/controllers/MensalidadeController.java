@@ -11,6 +11,7 @@ import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.presentation.dto.request.MensalidadeRequest;
 import com.safeway.financial.presentation.dto.response.MensalidadeResponse;
 import com.safeway.financial.presentation.mappers.MensalidadeControllerMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -118,7 +119,7 @@ public class MensalidadeController {
     }
 
     @PostMapping("/criar")
-    public ResponseEntity<MensalidadeResponse> criarMensalidade(@RequestBody MensalidadeRequest request) {
+    public ResponseEntity<MensalidadeResponse> criarMensalidade(@Valid @RequestBody MensalidadeRequest request) {
 
         UUID usuarioId = authenticationPort.getCurrentUserId();
 

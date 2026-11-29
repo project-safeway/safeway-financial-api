@@ -7,7 +7,7 @@ import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadeP
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.ValorDescontoNotValidException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +31,7 @@ public class AplicarDescontoUseCaseImpl implements AplicarDescontoUseCase {
 
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", usuarioId);
-            throw new OperationNotAlloyedException("Usuário inativo. Não é possível aplicar o desconto a mensalidade.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível aplicar o desconto a mensalidade.");
         }
 
         if (valorDesconto == null || valorDesconto.compareTo(BigDecimal.ZERO) <= 0) {

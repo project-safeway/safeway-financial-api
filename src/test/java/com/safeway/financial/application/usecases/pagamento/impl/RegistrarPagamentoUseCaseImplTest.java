@@ -4,7 +4,7 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.RegistrarPagamentoUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -82,7 +82,7 @@ class RegistrarPagamentoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> registrarPagamentoUseCase.registrarNovoPagamento(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).salvar(any());

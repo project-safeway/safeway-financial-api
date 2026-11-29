@@ -7,7 +7,7 @@ import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.AlunoNotFoundException;
 import com.safeway.financial.domain.exceptions.MensalidadeNotFoundException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -115,7 +115,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
             when(mensalidadeRepository.buscarPorId(mensalidadeId)).thenReturn(Optional.of(mensalidade));
 
             assertThatThrownBy(() -> buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
 
             verifyNoInteractions(alunoGateway);
         }
@@ -126,7 +126,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).buscarPorId(any());
@@ -169,7 +169,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
             when(alunoGateway.buscarPorId(alunoId)).thenReturn(Optional.of(alunoData));
 
             assertThatThrownBy(() -> buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Operação não permitida");
         }
     }

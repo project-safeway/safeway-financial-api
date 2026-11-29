@@ -5,6 +5,7 @@ import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.AtualizarPagamentoUseCase;
 import com.safeway.financial.application.usecases.pagamento.BuscarPagamentoPorIdUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -174,8 +175,38 @@ class AtualizarPagamentoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> atualizarPagamentoUseCase.atualizarPagamento(pagamentoId, input, usuarioId))
-                    .isInstanceOf(RuntimeException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
+
+            verify(pagamentoRepository, never()).salvar(any());
+        }
+
+        @Test
+        @DisplayName("Deve lançar IllegalArgumentException quando valor atualizado não é positivo")
+        void deveLancarExcecaoQuandoValorNaoPositivo() {
+            AtualizarPagamentoUseCase.Input input = new AtualizarPagamentoUseCase.Input(
+                    null, BigDecimal.ZERO, null
+            );
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+
+            assertThatThrownBy(() -> atualizarPagamentoUseCase.atualizarPagamento(pagamentoId, input, usuarioId))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("maior que zero");
+
+            verify(pagamentoRepository, never()).salvar(any());
+        }
+
+        @Test
+        @DisplayName("Deve lançar IllegalArgumentException quando descrição atualizada está em branco")
+        void deveLancarExcecaoQuandoDescricaoEmBranco() {
+            AtualizarPagamentoUseCase.Input input = new AtualizarPagamentoUseCase.Input(
+                    null, null, "   "
+            );
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+
+            assertThatThrownBy(() -> atualizarPagamentoUseCase.atualizarPagamento(pagamentoId, input, usuarioId))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("em branco");
 
             verify(pagamentoRepository, never()).salvar(any());
         }

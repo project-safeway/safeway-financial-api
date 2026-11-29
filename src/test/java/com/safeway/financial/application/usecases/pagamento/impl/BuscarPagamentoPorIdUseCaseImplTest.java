@@ -3,6 +3,7 @@ package com.safeway.financial.application.usecases.pagamento.impl;
 import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.domain.entities.Pagamento;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.PagamentoNotFoundException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -97,7 +98,7 @@ class BuscarPagamentoPorIdUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> buscarPagamentoPorIdUseCase.buscarPagamentoPorId(pagamentoId, usuarioId))
-                    .isInstanceOf(RuntimeException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).buscarPorId(any());

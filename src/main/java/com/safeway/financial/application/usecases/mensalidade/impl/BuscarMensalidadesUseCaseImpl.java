@@ -4,6 +4,7 @@ import com.safeway.financial.application.dto.MensalidadeDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadesUseCase;
 import com.safeway.financial.domain.entities.Mensalidade;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import com.safeway.financial.domain.specifications.MensalidadeSpecification;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class BuscarMensalidadesUseCaseImpl implements BuscarMensalidadesUseCase 
     public Page<MensalidadeDTO> executar(Input input, Pageable pageable) {
         if (!usuarioGateway.estaAtivo(input.usuarioId())) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", input.usuarioId());
-            throw new IllegalStateException("Usuário inativo. Não é possível buscar as mensalidades.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível buscar as mensalidades.");
         }
 
         log.info("Buscando mensalidades - Filtros: {}, Página: {}, Tamanho: {}",

@@ -4,7 +4,7 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.RegistrarPagamentoUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ public class RegistrarPagamentoUseCaseImpl implements RegistrarPagamentoUseCase 
 
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário de id {} não está ativo.", usuarioId);
-            throw new OperationNotAlloyedException("Usuário inativo. Não é possível registrar o pagamento.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível registrar o pagamento.");
         }
 
         validarEstrutura(input);

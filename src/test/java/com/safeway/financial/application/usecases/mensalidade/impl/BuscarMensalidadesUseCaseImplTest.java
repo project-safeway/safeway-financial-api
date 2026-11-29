@@ -5,6 +5,7 @@ import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadesUseCase;
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import com.safeway.financial.domain.specifications.MensalidadeSpecification;
 import org.junit.jupiter.api.BeforeEach;
@@ -144,7 +145,7 @@ class BuscarMensalidadesUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> buscarMensalidadesUseCase.executar(input, pageable))
-                    .isInstanceOf(IllegalStateException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).buscar(any(), any());

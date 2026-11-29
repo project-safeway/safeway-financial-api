@@ -10,6 +10,7 @@ import com.safeway.financial.application.usecases.pagamento.RegistrarPagamentoUs
 import com.safeway.financial.presentation.dto.request.PagamentoRequest;
 import com.safeway.financial.presentation.dto.response.PagamentoResponse;
 import com.safeway.financial.presentation.mappers.PagamentoControllerMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -19,6 +20,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -48,7 +50,8 @@ public class PagamentoController {
     private final PagamentoControllerMapper mapper;
 
     @PostMapping("/registrar")
-    public ResponseEntity<PagamentoResponse> registrarPagamento(@RequestBody PagamentoRequest request) {
+    public ResponseEntity<PagamentoResponse> registrarPagamento(
+            @Validated(PagamentoRequest.OnCreate.class) @RequestBody PagamentoRequest request) {
 
         UUID usuarioId = authenticationPort.getCurrentUserId();
 
@@ -91,7 +94,8 @@ public class PagamentoController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<PagamentoResponse> atualizarPagamento(@PathVariable UUID id, @RequestBody PagamentoRequest request) {
+    public ResponseEntity<PagamentoResponse> atualizarPagamento(
+            @PathVariable UUID id, @Valid @RequestBody PagamentoRequest request) {
 
         UUID usuarioId = authenticationPort.getCurrentUserId();
 

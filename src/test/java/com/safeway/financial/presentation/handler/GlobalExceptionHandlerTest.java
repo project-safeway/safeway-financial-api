@@ -3,7 +3,7 @@ package com.safeway.financial.presentation.handler;
 import com.safeway.financial.domain.exceptions.AlunoNotFoundException;
 import com.safeway.financial.domain.exceptions.MensalidadeNotFoundException;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.PagamentoNotFoundException;
 import com.safeway.financial.domain.exceptions.ValorDescontoNotValidException;
 import com.safeway.financial.infrastructure.config.CorrelationIdFilter;
@@ -57,10 +57,10 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("Deve retornar 403 para OperationNotAlloyedException")
+    @DisplayName("Deve retornar 403 para OperationNotAllowedException")
     void deveRetornar403ParaOperacaoNaoPermitida() {
         ResponseEntity<ExceptionHandlerResponse> response =
-                handler.handleForbidden(new OperationNotAlloyedException("Operação não permitida"), request);
+                handler.handleForbidden(new OperationNotAllowedException("Operação não permitida"), request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(response.getBody()).isNotNull();

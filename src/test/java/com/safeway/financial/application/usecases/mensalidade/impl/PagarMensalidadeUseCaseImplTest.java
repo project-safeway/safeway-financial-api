@@ -6,6 +6,7 @@ import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadeP
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import com.safeway.financial.infrastructure.http.adapters.AlunoGatewayAdapter;
 import com.safeway.financial.infrastructure.http.clients.AlunoClient;
@@ -131,7 +132,7 @@ class PagarMensalidadeUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> pagarMensalidadeUseCase.registrarPagamento(mensalidadeId, usuarioId))
-                    .isInstanceOf(MensalidadeWithFinalStatusException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).salvar(any());

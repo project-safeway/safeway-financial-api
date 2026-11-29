@@ -7,7 +7,7 @@ import com.safeway.financial.application.usecases.mensalidade.CriarMensalidadeUs
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.AlunoNotFoundException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -119,7 +119,7 @@ class CriarMensalidadeUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
             verify(mensalidadeRepository, never()).salvar(any());
         }
 
@@ -136,7 +136,7 @@ class CriarMensalidadeUseCaseImplTest {
             when(alunoGateway.buscarPorId(alunoId)).thenReturn(Optional.of(alunoData));
 
             assertThatThrownBy(() -> criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
         }
     }
 
@@ -165,7 +165,7 @@ class CriarMensalidadeUseCaseImplTest {
             when(alunoGateway.buscarPorId(alunoId)).thenReturn(Optional.of(alunoData));
 
             assertThatThrownBy(() -> criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
         }
     }
 

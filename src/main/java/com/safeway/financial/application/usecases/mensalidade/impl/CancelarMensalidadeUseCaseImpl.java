@@ -7,6 +7,7 @@ import com.safeway.financial.application.usecases.mensalidade.CancelarMensalidad
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +28,7 @@ public class CancelarMensalidadeUseCaseImpl implements CancelarMensalidadeUseCas
     public MensalidadeDTO cancelarMensalidade(UUID mensalidadeId, UUID usuarioId) {
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", usuarioId);
-            throw new MensalidadeWithFinalStatusException("Usuário inativo. Não é possível cancelar a mensalidade.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível cancelar a mensalidade.");
         }
 
         log.info("Iniciando processo de cancelar mensalidade {} do usuario {}", mensalidadeId, usuarioId);
