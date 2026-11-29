@@ -2,6 +2,7 @@ package com.safeway.financial.infrastructure.messaging.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -10,7 +11,7 @@ public record AlunoEvent(
         UUID alunoId,
         UUID usuarioId,
         String nome,
-        Double valorMensalidade,
+        BigDecimal valorMensalidade,
         Integer diaVencimento,
         Boolean ativo,
         String tipo,

@@ -2,15 +2,16 @@ package com.safeway.financial.presentation.dto.request;
 
 import com.safeway.financial.domain.enums.StatusPagamento;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
 public record MensalidadeRequest(
         UUID alunoId,
-        Double valorMensalidade,
+        BigDecimal valorMensalidade,
         LocalDate dataVencimento,
         StatusPagamento status,
-        Double valorPago,
+        BigDecimal valorPago,
         LocalDate dataPagamento
 ) {
 }

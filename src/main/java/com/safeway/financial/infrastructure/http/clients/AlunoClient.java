@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,7 +29,7 @@ public interface AlunoClient {
     record AlunoResponse(
             UUID id,
             String nome,
-            Double valorMensalidade,
+            BigDecimal valorMensalidade,
             Integer diaVencimento,
             Boolean ativo,
             UUID transportId,

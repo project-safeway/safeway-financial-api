@@ -2,6 +2,8 @@ package com.safeway.financial.domain.entities;
 
 import com.safeway.financial.domain.enums.StatusPagamento;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -12,17 +14,17 @@ public class Mensalidade {
     private UUID usuarioId;
     private String nomeAluno;
     private LocalDate dataVencimento;
-    private Double valorMensalidade;
+    private BigDecimal valorMensalidade;
     private StatusPagamento status;
     private LocalDate dataPagamento;
-    private Double valorPago;
+    private BigDecimal valorPago;
 
     public Mensalidade() {
 
     }
 
     public Mensalidade(UUID id, UUID alunoId, UUID usuarioId, String nomeAluno, LocalDate dataVencimento,
-                       Double valorMensalidade, StatusPagamento status, LocalDate dataPagamento, Double valorPago) {
+                       BigDecimal valorMensalidade, StatusPagamento status, LocalDate dataPagamento, BigDecimal valorPago) {
         this.id = id;
         this.alunoId = alunoId;
         this.usuarioId = usuarioId;
@@ -35,7 +37,7 @@ public class Mensalidade {
     }
 
     public Mensalidade(UUID id, UUID alunoId, String nomeAluno, LocalDate dataVencimento,
-                       Double valorMensalidade, StatusPagamento status, LocalDate dataPagamento, Double valorPago) {
+                       BigDecimal valorMensalidade, StatusPagamento status, LocalDate dataPagamento, BigDecimal valorPago) {
         this(id, alunoId, null, nomeAluno, dataVencimento, valorMensalidade, status, dataPagamento, valorPago);
     }
 
@@ -59,7 +61,7 @@ public class Mensalidade {
         return dataVencimento;
     }
 
-    public Double getValorMensalidade() {
+    public BigDecimal getValorMensalidade() {
         return valorMensalidade;
     }
 
@@ -71,7 +73,7 @@ public class Mensalidade {
         return dataPagamento;
     }
 
-    public Double getValorPago() {
+    public BigDecimal getValorPago() {
         return valorPago;
     }
 
@@ -96,16 +98,16 @@ public class Mensalidade {
         this.status = StatusPagamento.CANCELADO;
     }
 
-    public void aplicarDesconto(Double valorDesconto) {
-        this.valorMensalidade -= valorDesconto;
-        if (valorMensalidade.equals(valorPago)) {
+    public void aplicarDesconto(BigDecimal valorDesconto) {
+        this.valorMensalidade = this.valorMensalidade.subtract(valorDesconto).setScale(2, RoundingMode.HALF_UP);
+        if (valorPago != null && valorMensalidade.compareTo(valorPago) == 0) {
             this.status = StatusPagamento.PAGO;
         }
     }
 
-    public void alterarValorMensalidade(Double valorMensalidade) {
+    public void alterarValorMensalidade(BigDecimal valorMensalidade) {
         this.valorMensalidade = valorMensalidade;
-        if (valorMensalidade.equals(valorPago)) {
+        if (valorMensalidade != null && valorPago != null && valorMensalidade.compareTo(valorPago) == 0) {
             this.status = StatusPagamento.PAGO;
         }
     }

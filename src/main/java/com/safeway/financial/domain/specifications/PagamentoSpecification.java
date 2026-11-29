@@ -1,5 +1,6 @@
 package com.safeway.financial.domain.specifications;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -8,8 +9,8 @@ public class PagamentoSpecification {
     private final UUID usuarioId;
     private final LocalDate dataInicio;
     private final LocalDate dataFim;
-    private final Double valorMinimo;
-    private final Double valorMaximo;
+    private final BigDecimal valorMinimo;
+    private final BigDecimal valorMaximo;
     private final String descricao;
 
     public PagamentoSpecification(Builder builder) {
@@ -33,11 +34,11 @@ public class PagamentoSpecification {
         return dataFim;
     }
 
-    public Double getValorMinimo() {
+    public BigDecimal getValorMinimo() {
         return valorMinimo;
     }
 
-    public Double getValorMaximo() {
+    public BigDecimal getValorMaximo() {
         return valorMaximo;
     }
 
@@ -63,8 +64,8 @@ public class PagamentoSpecification {
         private UUID usuarioId;
         private LocalDate dataInicio;
         private LocalDate dataFim;
-        private Double valorMinimo;
-        private Double valorMaximo;
+        private BigDecimal valorMinimo;
+        private BigDecimal valorMaximo;
         private String descricao;
 
         public Builder usuarioId(UUID usuarioId) {
@@ -82,12 +83,12 @@ public class PagamentoSpecification {
             return this;
         }
 
-        public Builder valorMinimo(Double valorMinimo) {
+        public Builder valorMinimo(BigDecimal valorMinimo) {
             this.valorMinimo = valorMinimo;
             return this;
         }
 
-        public Builder valorMaximo(Double valorMaximo) {
+        public Builder valorMaximo(BigDecimal valorMaximo) {
             this.valorMaximo = valorMaximo;
             return this;
         }

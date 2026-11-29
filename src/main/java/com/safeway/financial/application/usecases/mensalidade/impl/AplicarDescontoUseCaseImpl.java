@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Slf4j
@@ -26,14 +27,14 @@ public class AplicarDescontoUseCaseImpl implements AplicarDescontoUseCase {
     private final BuscarMensalidadePorIdUseCase buscarMensalidadePorIdUseCase;
 
     @Override
-    public MensalidadeDTO aplicarDesconto(UUID mensalidadeId, Double valorDesconto, UUID usuarioId) {
+    public MensalidadeDTO aplicarDesconto(UUID mensalidadeId, BigDecimal valorDesconto, UUID usuarioId) {
 
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", usuarioId);
             throw new OperationNotAlloyedException("Usuário inativo. Não é possível aplicar o desconto a mensalidade.");
         }
 
-        if (valorDesconto == null || valorDesconto <= 0) {
+        if (valorDesconto == null || valorDesconto.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValorDescontoNotValidException("Valor de desconto deve ser maior que zero.");
         }
 
@@ -42,7 +43,7 @@ public class AplicarDescontoUseCaseImpl implements AplicarDescontoUseCase {
 
         validarStatusMensalidade(mensalidade);
 
-        if (valorDesconto >= mensalidade.getValorMensalidade()) {
+        if (valorDesconto.compareTo(mensalidade.getValorMensalidade()) >= 0) {
             throw new ValorDescontoNotValidException("Valor de desconto não pode ser maior ou igual ao valor da mensalidade.");
         }
 

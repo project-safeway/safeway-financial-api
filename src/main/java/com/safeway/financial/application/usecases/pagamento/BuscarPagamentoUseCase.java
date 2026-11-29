@@ -4,6 +4,7 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -15,8 +16,8 @@ public interface BuscarPagamentoUseCase {
             UUID usuarioId,
             LocalDate dataInicio,
             LocalDate dataFim,
-            Double valorMinimo,
-            Double valorMaximo,
+            BigDecimal valorMinimo,
+            BigDecimal valorMaximo,
             String descricao
     ) {}
 

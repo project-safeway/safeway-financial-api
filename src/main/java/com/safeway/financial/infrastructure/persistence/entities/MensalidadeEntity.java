@@ -17,6 +17,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -44,8 +45,8 @@ public class MensalidadeEntity {
 
     @Column(name = "data_vencimento", nullable = false)
     private LocalDate dataVencimento;
-    @Column(name = "valor_mensalidade", nullable = false)
-    private Double valorMensalidade;
+    @Column(name = "valor_mensalidade", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valorMensalidade;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -53,8 +54,8 @@ public class MensalidadeEntity {
 
     @Column(name = "data_pagamento")
     private LocalDate dataPagamento;
-    @Column(name = "valor_pago")
-    private Double valorPago;
+    @Column(name = "valor_pago", precision = 10, scale = 2)
+    private BigDecimal valorPago;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

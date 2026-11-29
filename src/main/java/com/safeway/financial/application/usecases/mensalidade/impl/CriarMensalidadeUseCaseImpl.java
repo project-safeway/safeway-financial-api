@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Slf4j
@@ -76,19 +77,19 @@ public class CriarMensalidadeUseCaseImpl implements CriarMensalidadeUseCase {
             throw new IllegalArgumentException("Data de vencimento é obrigatória.");
         }
 
-        if (input.valorMensalidade() == null || input.valorMensalidade() <= 0) {
+        if (input.valorMensalidade() == null || input.valorMensalidade().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Valor da mensalidade deve ser maior que zero.");
         }
     }
 
     private void validarCoerencia(Input input) {
-        if (input.valorPago() != null && input.valorPago() < 0) {
+        if (input.valorPago() != null && input.valorPago().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Valor pago não pode ser negativo.");
         }
 
-        if (input.valorPago() != null &&
-                input.valorMensalidade() != null &&
-                input.valorPago() > input.valorMensalidade()) {
+        if (input.valorPago() != null
+                && input.valorMensalidade() != null
+                && input.valorPago().compareTo(input.valorMensalidade()) > 0) {
             throw new IllegalArgumentException("Valor pago não pode ser maior que o valor da mensalidade.");
         }
     }

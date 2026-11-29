@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -76,8 +77,8 @@ public class PagamentoController {
     public ResponseEntity<Page<PagamentoResponse>> buscarPagamentos(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)LocalDate dataFim,
-            @RequestParam(required = false) Double valorMinimo,
-            @RequestParam(required = false) Double valorMaximo,
+            @RequestParam(required = false) BigDecimal valorMinimo,
+            @RequestParam(required = false) BigDecimal valorMaximo,
             @RequestParam(required = false) String descricao,
             @PageableDefault(sort = "dataPagamento", direction = Sort.Direction.ASC) Pageable pageable) {
 

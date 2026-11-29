@@ -1,5 +1,6 @@
 package com.safeway.financial.application.ports.output;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,7 +15,7 @@ public interface AlunoGateway {
     record AlunoData(
             UUID id,
             String nome,
-            Double valorMensalidade,
+            BigDecimal valorMensalidade,
             Integer diaVencimento,
             Boolean ativo,
             UUID usuarioId

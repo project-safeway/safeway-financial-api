@@ -14,6 +14,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -34,8 +35,8 @@ public class PagamentoEntity {
     private UUID usuarioId;
     @Column(name = "data_pagamento", nullable = false)
     private LocalDate dataPagamento;
-    @Column(name = "valor_pagamento", nullable = false)
-    private Double valorPagamento;
+    @Column(name = "valor_pagamento", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valorPagamento;
     @Column(name = "descricao", nullable = false)
     private String descricao;
 

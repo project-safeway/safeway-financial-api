@@ -1,5 +1,6 @@
 package com.safeway.financial.domain.entities;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -8,13 +9,13 @@ public class Pagamento {
     private UUID id;
     private UUID usuarioId;
     private LocalDate dataPagamento;
-    private Double valorPagamento;
+    private BigDecimal valorPagamento;
     private String descricao;
 
     public Pagamento() {
     }
 
-    public Pagamento(UUID id, UUID usuarioId, LocalDate dataPagamento, Double valorPagamento, String descricao) {
+    public Pagamento(UUID id, UUID usuarioId, LocalDate dataPagamento, BigDecimal valorPagamento, String descricao) {
         this.id = id;
         this.usuarioId = usuarioId;
         this.dataPagamento = dataPagamento;
@@ -38,11 +39,11 @@ public class Pagamento {
         this.dataPagamento = dataPagamento;
     }
 
-    public Double getValorPagamento() {
+    public BigDecimal getValorPagamento() {
         return valorPagamento;
     }
 
-    public void setValorPagamento(Double valorPagamento) {
+    public void setValorPagamento(BigDecimal valorPagamento) {
         this.valorPagamento = valorPagamento;
     }
 

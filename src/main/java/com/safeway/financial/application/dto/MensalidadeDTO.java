@@ -2,6 +2,7 @@ package com.safeway.financial.application.dto;
 
 import com.safeway.financial.domain.enums.StatusPagamento;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -9,10 +10,10 @@ public record MensalidadeDTO(
         UUID id,
         UUID alunoId,
         String nomeAluno,
-        Double valorMensalidade,
+        BigDecimal valorMensalidade,
         LocalDate dataVencimento,
         StatusPagamento status,
-        Double valorPago,
+        BigDecimal valorPago,
         LocalDate dataPagamento
 ) {
 
