@@ -5,6 +5,7 @@ import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadePorIdUseCase;
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
+import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
 import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
 import com.safeway.financial.domain.exceptions.ValorDescontoNotValidException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
@@ -60,6 +61,25 @@ class AplicarDescontoUseCaseImplTest {
             Double valorDesconto = 50.0;
             MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.PENDENTE, null, null);
             Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.PENDENTE, null, null);
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+            when(mensalidadeRepository.salvar(any(Mensalidade.class))).thenReturn(mensalidade);
+
+            MensalidadeDTO resultado = aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, valorDesconto, usuarioId);
+
+            assertThat(resultado).isNotNull();
+            assertThat(resultado.valorMensalidade()).isEqualTo(450.0);
+            verify(mensalidadeRepository).salvar(any(Mensalidade.class));
+        }
+
+        @Test
+        @DisplayName("Deve aplicar desconto com sucesso em mensalidade atrasada")
+        void deveAplicarDescontoEmMensalidadeAtrasada() {
+            Double valorDesconto = 50.0;
+            MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.ATRASADO, null, null);
+            Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.ATRASADO, null, null);
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
@@ -153,6 +173,40 @@ class AplicarDescontoUseCaseImplTest {
 
             assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, valorDesconto, usuarioId))
                     .isInstanceOf(ValorDescontoNotValidException.class);
+        }
+
+        @Test
+        @DisplayName("Deve lançar exceção quando mensalidade já está paga")
+        void deveLancarExcecaoQuandoMensalidadeJaPaga() {
+            MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.PAGO, 500.0, LocalDate.now());
+            Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.PAGO, 500.0, LocalDate.now());
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, 50.0, usuarioId))
+                    .isInstanceOf(MensalidadeWithFinalStatusException.class)
+                    .hasMessageContaining("paga");
+
+            verify(mensalidadeRepository, never()).salvar(any());
+        }
+
+        @Test
+        @DisplayName("Deve lançar exceção quando mensalidade já está cancelada")
+        void deveLancarExcecaoQuandoMensalidadeCancelada() {
+            MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.CANCELADO, null, null);
+            Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.CANCELADO, null, null);
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, 50.0, usuarioId))
+                    .isInstanceOf(MensalidadeWithFinalStatusException.class)
+                    .hasMessageContaining("cancelada");
+
+            verify(mensalidadeRepository, never()).salvar(any());
         }
     }
 

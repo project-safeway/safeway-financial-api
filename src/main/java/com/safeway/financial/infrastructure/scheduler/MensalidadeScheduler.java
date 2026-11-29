@@ -79,6 +79,7 @@ public class MensalidadeScheduler {
     }
 
     @Scheduled(cron = "0 0 0 * * *")
+    @Transactional
     public void atualizarStatusMensalidades() {
         log.info("Iniciando atualizar status mensalidades");
         LocalDate data = LocalDate.now();

@@ -4,6 +4,7 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,6 +34,7 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.List;
 
+@Slf4j
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -43,18 +45,44 @@ public class SecurityConfig {
     @Value("${jwt.private.key:}")
     private String privateKey;
 
+    @Value("${jwt.allow-ephemeral-keys:false}")
+    private boolean allowEphemeralKeys;
+
+    @Value("${spring.h2.console.enabled:false}")
+    private boolean h2ConsoleEnabled;
+
+    @Value("${safeway.docs.public:false}")
+    private boolean publicDocsEnabled;
+
+    @Value("${safeway.cors.allowed-origins:http://localhost:5173,http://localhost:4173,http://localhost:3000}")
+    private List<String> allowedOrigins;
+
     @Bean
     public KeyPair rsaKeyPair() {
-        try {
-            if (publicKey != null && !publicKey.isBlank() && privateKey != null && !privateKey.isBlank()) {
-                RSAPublicKey pub = RsaKeyConverters.x509().convert(loadInputStream(publicKey));
-                RSAPrivateKey pri = RsaKeyConverters.pkcs8().convert(loadInputStream(privateKey));
+        boolean hasPublicKey = publicKey != null && !publicKey.isBlank();
+        boolean hasPrivateKey = privateKey != null && !privateKey.isBlank();
+
+        if (hasPublicKey && hasPrivateKey) {
+            try (InputStream pubStream = loadInputStream(publicKey);
+                    InputStream priStream = loadInputStream(privateKey)) {
+                RSAPublicKey pub = RsaKeyConverters.x509().convert(pubStream);
+                RSAPrivateKey pri = RsaKeyConverters.pkcs8().convert(priStream);
+                if (pub == null || pri == null) {
+                    throw new IllegalStateException("Chaves RSA JWT inválidas (resultado nulo após leitura PEM).");
+                }
                 return new KeyPair(pub, pri);
+            } catch (Exception e) {
+                throw new IllegalStateException(
+                        "Falha ao carregar chaves RSA JWT de '" + publicKey + "' / '" + privateKey + "'.", e);
             }
-        } catch (Exception e) {
-            System.err.println("Aviso: falha ao carregar chaves RSA de '" + publicKey + "'/'" + privateKey +
-                    "'. Gerando chaves em memória. Detalhe: " + e.getMessage());
         }
+
+        if (!allowEphemeralKeys) {
+            throw new IllegalStateException(
+                    "Chaves RSA JWT não configuradas (jwt.public.key e jwt.private.key são obrigatórias).");
+        }
+
+        log.warn("Chaves RSA JWT não configuradas e jwt.allow-ephemeral-keys=true. Gerando par efêmero em memória.");
         try {
             KeyPairGenerator kpg = KeyPairGenerator.getInstance("RSA");
             kpg.initialize(2048);
@@ -75,11 +103,21 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    if (h2ConsoleEnabled) {
+                        auth.requestMatchers("/h2-console/**").permitAll();
+                    } else {
+                        auth.requestMatchers("/h2-console/**").denyAll();
+                    }
+
+                    if (publicDocsEnabled) {
+                        auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll();
+                    } else {
+                        auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs.yaml").authenticated();
+                    }
+
+                    auth.anyRequest().authenticated();
+                })
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -93,8 +131,8 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         return request -> {
             var cors = new CorsConfiguration();
-            cors.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:4173", "http://localhost:3000"));
-            cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
+            cors.setAllowedOrigins(allowedOrigins);
+            cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
             cors.setAllowedHeaders(List.of("*"));
             cors.setExposedHeaders(List.of("Authorization"));
             cors.setAllowCredentials(true);
