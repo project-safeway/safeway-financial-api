@@ -33,4 +33,7 @@ rabbitmq:
     aluno-atualizado: aluno.atualizado
     aluno-inativado: aluno.inativado
 
+jwt:
+  allow-ephemeral-keys: true
+
 
