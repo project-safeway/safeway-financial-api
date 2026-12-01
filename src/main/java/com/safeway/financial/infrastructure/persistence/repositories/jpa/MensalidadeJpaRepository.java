@@ -2,6 +2,8 @@ package com.safeway.financial.infrastructure.persistence.repositories.jpa;
 
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.infrastructure.persistence.entities.MensalidadeEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -9,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -18,6 +21,17 @@ public interface MensalidadeJpaRepository extends JpaRepository<MensalidadeEntit
 
     @Query("SELECT m FROM MensalidadeEntity m WHERE m.alunoId = :alunoId")
     List<MensalidadeEntity> findByAlunoId(@Param("alunoId") UUID alunoId);
+
+    @Query("SELECT m FROM MensalidadeEntity m "
+            + "WHERE m.alunoId IN :alunoIds "
+            + "AND (:inicio IS NULL OR m.dataVencimento >= :inicio) "
+            + "AND (:fim IS NULL OR m.dataVencimento <= :fim)")
+    Page<MensalidadeEntity> findByAlunoIdsNoPeriodo(
+            @Param("alunoIds") Collection<UUID> alunoIds,
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim,
+            Pageable pageable
+    );
 
         @Query("SELECT m FROM MensalidadeEntity m WHERE m.id = :id AND m.usuarioId = :usuarioId")
         Optional<MensalidadeEntity> findByIdAndUsuarioId(@Param("id") UUID id, @Param("usuarioId") UUID usuarioId);
