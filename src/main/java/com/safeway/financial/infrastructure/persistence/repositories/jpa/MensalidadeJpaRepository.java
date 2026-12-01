@@ -33,8 +33,8 @@ public interface MensalidadeJpaRepository extends JpaRepository<MensalidadeEntit
             Pageable pageable
     );
 
-        @Query("SELECT m FROM MensalidadeEntity m WHERE m.id = :id AND m.usuarioId = :usuarioId")
-        Optional<MensalidadeEntity> findByIdAndUsuarioId(@Param("id") UUID id, @Param("usuarioId") UUID usuarioId);
+    @Query("SELECT m FROM MensalidadeEntity m WHERE m.id = :id AND m.usuarioId = :usuarioId")
+    Optional<MensalidadeEntity> findByIdAndUsuarioId(@Param("id") UUID id, @Param("usuarioId") UUID usuarioId);
 
     @Query("SELECT DISTINCT m.alunoId FROM MensalidadeEntity m " +
             "WHERE m.dataVencimento BETWEEN :inicio AND :fim")
