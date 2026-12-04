@@ -5,6 +5,7 @@ import com.safeway.financial.application.ports.output.AlunoGateway;
 import com.safeway.financial.infrastructure.http.clients.AlunoClient;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,7 +20,7 @@ class AlunoGatewayAdapterTest {
     void rejectsCoreResponseWithoutDriverInsteadOfGeneratingOwnerlessFees() {
         AlunoClient client = mock(AlunoClient.class);
         when(client.buscarTodosAtivos()).thenReturn(List.of(new AlunoClient.AlunoResponse(
-                UUID.randomUUID(), "Aluno", 500.0, 15, true, UUID.randomUUID(), null)));
+                UUID.randomUUID(), "Aluno", new BigDecimal("500.00"), 15, true, UUID.randomUUID(), null)));
 
         assertThatThrownBy(() -> new AlunoGatewayAdapter(client).buscarTodosAtivos())
                 .rootCause()
@@ -44,7 +45,7 @@ class AlunoGatewayAdapterTest {
         AlunoGatewayAdapter adapter = new AlunoGatewayAdapter(client);
 
         AlunoGateway.AlunoData expected = new AlunoGateway.AlunoData(
-                studentId, "Aluno", 500.0, 15, true, driverId);
+                studentId, "Aluno", new BigDecimal("500.0"), 15, true, driverId);
         assertThat(adapter.buscarPorId(studentId)).contains(expected);
         assertThat(adapter.buscarTodosAtivos()).containsExactly(expected);
         assertThat(adapter.buscarPorIdEmLote(List.of(studentId))).containsExactly(expected);

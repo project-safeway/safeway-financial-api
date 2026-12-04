@@ -7,7 +7,7 @@ import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadeP
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.exceptions.AlunoNotFoundException;
 import com.safeway.financial.domain.exceptions.MensalidadeNotFoundException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +31,7 @@ public class BuscarMensalidadePorIdUseCaseImpl implements BuscarMensalidadePorId
 
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", usuarioId);
-            throw new OperationNotAlloyedException("Usuário inativo. Não é possível buscar a mensalidade.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível buscar a mensalidade.");
         }
 
         Mensalidade mensalidade = mensalidadeRepository.buscarPorId(mensalidadeId)
@@ -42,7 +42,7 @@ public class BuscarMensalidadePorIdUseCaseImpl implements BuscarMensalidadePorId
 
         if (!usuarioId.equals(mensalidade.getUsuarioId())) {
             log.error("A mensalidade de id {} não pertence ao usuário de id {}", mensalidadeId, usuarioId);
-            throw new OperationNotAlloyedException("Operação não permitida");
+            throw new OperationNotAllowedException("Operação não permitida");
         }
 
         AlunoGateway.AlunoData alunoData = alunoGateway.buscarPorId(mensalidade.getAlunoId())
@@ -54,7 +54,7 @@ public class BuscarMensalidadePorIdUseCaseImpl implements BuscarMensalidadePorId
         if (!usuarioId.equals(alunoData.usuarioId())) {
             log.error("O id do usuário da sessão não corresponde ao id do usuario relacionado ao aluno. ID-SESSAO: {} ID-ALUNO: {}",
                     usuarioId, alunoData.usuarioId());
-            throw new OperationNotAlloyedException("Operação não permitida");
+            throw new OperationNotAllowedException("Operação não permitida");
         }
 
         return converterParaDTO(mensalidade);

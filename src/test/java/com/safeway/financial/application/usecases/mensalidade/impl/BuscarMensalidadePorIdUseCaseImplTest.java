@@ -7,7 +7,7 @@ import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.AlunoNotFoundException;
 import com.safeway.financial.domain.exceptions.MensalidadeNotFoundException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -85,7 +86,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
         @DisplayName("Deve converter DTO para domain corretamente")
         void deveConverterDtoParaDomain() {
             MensalidadeDTO dto = new MensalidadeDTO(
-                    mensalidadeId, alunoId, "João Silva", 500.0,
+                    mensalidadeId, alunoId, "João Silva", new BigDecimal("500.00"),
                     LocalDate.of(2026, 3, 15), StatusPagamento.PENDENTE, null, null
             );
 
@@ -93,7 +94,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
 
             assertThat(mensalidade.getId()).isEqualTo(mensalidadeId);
             assertThat(mensalidade.getAlunoId()).isEqualTo(alunoId);
-            assertThat(mensalidade.getValorMensalidade()).isEqualTo(500.0);
+            assertThat(mensalidade.getValorMensalidade()).isEqualByComparingTo(new BigDecimal("500.00"));
             assertThat(mensalidade.getDataVencimento()).isEqualTo(LocalDate.of(2026, 3, 15));
             assertThat(mensalidade.getStatus()).isEqualTo(StatusPagamento.PENDENTE);
             assertThat(mensalidade.getValorPago()).isNull();
@@ -109,12 +110,12 @@ class BuscarMensalidadePorIdUseCaseImplTest {
         void deveRejeitarMensalidadeDeOutroUsuarioAntesDeConsultarAluno() {
             Mensalidade mensalidade = new Mensalidade(
                     mensalidadeId, alunoId, UUID.randomUUID(), "Aluno", LocalDate.now(),
-                    500.0, StatusPagamento.PENDENTE, null, null);
+                    new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(mensalidadeRepository.buscarPorId(mensalidadeId)).thenReturn(Optional.of(mensalidade));
 
             assertThatThrownBy(() -> buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
 
             verifyNoInteractions(alunoGateway);
         }
@@ -125,7 +126,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).buscarPorId(any());
@@ -168,7 +169,7 @@ class BuscarMensalidadePorIdUseCaseImplTest {
             when(alunoGateway.buscarPorId(alunoId)).thenReturn(Optional.of(alunoData));
 
             assertThatThrownBy(() -> buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Operação não permitida");
         }
     }
@@ -176,13 +177,13 @@ class BuscarMensalidadePorIdUseCaseImplTest {
     private Mensalidade criarMensalidade(StatusPagamento status) {
         return new Mensalidade(
                 mensalidadeId, alunoId, usuarioId, "João Silva", LocalDate.now().plusDays(30),
-                500.0, status, null, null
+                new BigDecimal("500.00"), status, null, null
         );
     }
 
     private AlunoGateway.AlunoData criarAlunoData(UUID donorUsuarioId) {
         return new AlunoGateway.AlunoData(
-                alunoId, "João Silva", 500.0, 15, true, donorUsuarioId
+                alunoId, "João Silva", new BigDecimal("500.00"), 15, true, donorUsuarioId
         );
     }
 }

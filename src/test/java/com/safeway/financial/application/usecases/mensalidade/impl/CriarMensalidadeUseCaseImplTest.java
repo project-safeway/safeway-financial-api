@@ -7,7 +7,7 @@ import com.safeway.financial.application.usecases.mensalidade.CriarMensalidadeUs
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.AlunoNotFoundException;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,7 +59,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve criar mensalidade pendente com sucesso")
         void deveCriarMensalidadePendenteComSucesso() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
                     StatusPagamento.PENDENTE, null, null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
@@ -74,24 +75,24 @@ class CriarMensalidadeUseCaseImplTest {
             MensalidadeDTO resultado = criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId);
 
             assertThat(resultado).isNotNull();
-            assertThat(resultado.valorMensalidade()).isEqualTo(500.0);
+            assertThat(resultado.valorMensalidade()).isEqualByComparingTo(new BigDecimal("500.00"));
             assertThat(resultado.status()).isEqualTo(StatusPagamento.PENDENTE);
             assertThat(resultado.nomeAluno()).isEqualTo("João Silva");
             verify(mensalidadeRepository).salvar(any(Mensalidade.class));
         }
 
         @Test
-        @DisplayName("Deve criar mensalidade paga com sucesso")
+        @DisplayName("Deve criar mensalidade paga com sucesso mesmo com escalas decimais distintas")
         void deveCriarMensalidadePagaComSucesso() {
             LocalDate dataPagamento = LocalDate.now();
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
-                    StatusPagamento.PAGO, dataPagamento, 500.0
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.0"),
+                    StatusPagamento.PAGO, dataPagamento, new BigDecimal("500.00")
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             Mensalidade mensalidadeSalva = new Mensalidade(
                     UUID.randomUUID(), alunoId, "João Silva", input.dataVencimento(),
-                    input.valorMensalidade(), input.status(), dataPagamento, 500.0
+                    input.valorMensalidade(), input.status(), dataPagamento, new BigDecimal("500.00")
             );
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -102,7 +103,7 @@ class CriarMensalidadeUseCaseImplTest {
 
             assertThat(resultado).isNotNull();
             assertThat(resultado.status()).isEqualTo(StatusPagamento.PAGO);
-            assertThat(resultado.valorPago()).isEqualTo(500.0);
+            assertThat(resultado.valorPago()).isEqualByComparingTo(new BigDecimal("500.00"));
             assertThat(resultado.dataPagamento()).isEqualTo(dataPagamento);
         }
     }
@@ -118,7 +119,7 @@ class CriarMensalidadeUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
             verify(mensalidadeRepository, never()).salvar(any());
         }
 
@@ -128,14 +129,14 @@ class CriarMensalidadeUseCaseImplTest {
             UUID outroUsuarioId = UUID.randomUUID();
             CriarMensalidadeUseCase.Input input = criarInputPendente();
             AlunoGateway.AlunoData alunoData = new AlunoGateway.AlunoData(
-                    alunoId, "João Silva", 500.0, 15, true, outroUsuarioId
+                    alunoId, "João Silva", new BigDecimal("500.00"), 15, true, outroUsuarioId
             );
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(alunoGateway.buscarPorId(alunoId)).thenReturn(Optional.of(alunoData));
 
             assertThatThrownBy(() -> criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
         }
     }
 
@@ -164,7 +165,7 @@ class CriarMensalidadeUseCaseImplTest {
             when(alunoGateway.buscarPorId(alunoId)).thenReturn(Optional.of(alunoData));
 
             assertThatThrownBy(() -> criarMensalidadeUseCase.criarNovaMensalidade(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class);
+                    .isInstanceOf(OperationNotAllowedException.class);
         }
     }
 
@@ -176,7 +177,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve criar mensalidade com status PENDENTE quando status é null")
         void deveCriarMensalidadeComStatusPendenteQuandoStatusNull() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0, null, null, null
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"), null, null, null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             Mensalidade mensalidadeSalva = new Mensalidade(
@@ -199,7 +200,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando data de vencimento é null")
         void deveLancarExcecaoQuandoDataVencimentoNull() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, null, 500.0, StatusPagamento.PENDENTE, null, null
+                    alunoId, null, new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -229,7 +230,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando valor da mensalidade é zero")
         void deveLancarExcecaoQuandoValorMensalidadeZero() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 0.0, StatusPagamento.PENDENTE, null, null
+                    alunoId, LocalDate.of(2026, 4, 15), BigDecimal.ZERO, StatusPagamento.PENDENTE, null, null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -248,8 +249,8 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando valor pago é negativo")
         void deveLancarExcecaoQuandoValorPagoNegativo() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
-                    StatusPagamento.PAGO, LocalDate.now(), -10.0
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
+                    StatusPagamento.PAGO, LocalDate.now(), new BigDecimal("-10.00")
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -264,8 +265,8 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando valor pago é maior que o valor da mensalidade")
         void deveLancarExcecaoQuandoValorPagoMaiorQueValor() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
-                    StatusPagamento.PAGO, LocalDate.now(), 600.0
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
+                    StatusPagamento.PAGO, LocalDate.now(), new BigDecimal("600.00")
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -285,8 +286,8 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando status PAGO sem dataPagamento")
         void deveLancarExcecaoQuandoPagoSemDataPagamento() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
-                    StatusPagamento.PAGO, null, 500.0
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
+                    StatusPagamento.PAGO, null, new BigDecimal("500.00")
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -301,7 +302,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando status PAGO sem valorPago")
         void deveLancarExcecaoQuandoPagoSemValorPago() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
                     StatusPagamento.PAGO, LocalDate.now(), null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
@@ -317,7 +318,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando status PENDENTE com dataPagamento")
         void deveLancarExcecaoQuandoPendenteComDataPagamento() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
                     StatusPagamento.PENDENTE, LocalDate.now(), null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
@@ -333,8 +334,8 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando status PENDENTE com valorPago")
         void deveLancarExcecaoQuandoPendenteComValorPago() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
-                    StatusPagamento.PENDENTE, null, 200.0
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
+                    StatusPagamento.PENDENTE, null, new BigDecimal("200.00")
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -349,7 +350,7 @@ class CriarMensalidadeUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando status ATRASADO com dataPagamento")
         void deveLancarExcecaoQuandoAtrasadoComDataPagamento() {
             CriarMensalidadeUseCase.Input input = new CriarMensalidadeUseCase.Input(
-                    alunoId, LocalDate.of(2026, 4, 15), 500.0,
+                    alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
                     StatusPagamento.ATRASADO, LocalDate.now(), null
             );
             AlunoGateway.AlunoData alunoData = criarAlunoData(true);
@@ -364,14 +365,14 @@ class CriarMensalidadeUseCaseImplTest {
 
     private CriarMensalidadeUseCase.Input criarInputPendente() {
         return new CriarMensalidadeUseCase.Input(
-                alunoId, LocalDate.of(2026, 4, 15), 500.0,
+                alunoId, LocalDate.of(2026, 4, 15), new BigDecimal("500.00"),
                 StatusPagamento.PENDENTE, null, null
         );
     }
 
     private AlunoGateway.AlunoData criarAlunoData(boolean ativo) {
         return new AlunoGateway.AlunoData(
-                alunoId, "João Silva", 500.0, 15, ativo, usuarioId
+                alunoId, "João Silva", new BigDecimal("500.00"), 15, ativo, usuarioId
         );
     }
 }

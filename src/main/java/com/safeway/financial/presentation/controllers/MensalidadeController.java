@@ -11,6 +11,7 @@ import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.presentation.dto.request.MensalidadeRequest;
 import com.safeway.financial.presentation.dto.response.MensalidadeResponse;
 import com.safeway.financial.presentation.mappers.MensalidadeControllerMapper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -108,7 +110,7 @@ public class MensalidadeController {
     }
 
     @PatchMapping("/desconto/{id}")
-    public ResponseEntity<MensalidadeResponse> aplicarDesconto(@PathVariable UUID id, @RequestParam Double valorDesconto) {
+    public ResponseEntity<MensalidadeResponse> aplicarDesconto(@PathVariable UUID id, @RequestParam BigDecimal valorDesconto) {
 
         UUID usuarioId = authenticationPort.getCurrentUserId();
 
@@ -117,7 +119,7 @@ public class MensalidadeController {
     }
 
     @PostMapping("/criar")
-    public ResponseEntity<MensalidadeResponse> criarMensalidade(@RequestBody MensalidadeRequest request) {
+    public ResponseEntity<MensalidadeResponse> criarMensalidade(@Valid @RequestBody MensalidadeRequest request) {
 
         UUID usuarioId = authenticationPort.getCurrentUserId();
 

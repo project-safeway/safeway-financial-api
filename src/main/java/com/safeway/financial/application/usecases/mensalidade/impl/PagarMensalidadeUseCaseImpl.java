@@ -7,6 +7,7 @@ import com.safeway.financial.application.usecases.mensalidade.PagarMensalidadeUs
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,7 @@ public class PagarMensalidadeUseCaseImpl implements PagarMensalidadeUseCase {
     public MensalidadeDTO registrarPagamento(UUID mensalidadeId, UUID usuarioId) {
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", usuarioId);
-            throw new MensalidadeWithFinalStatusException("Usuário inativo. Não é possível registrar o pagamento da mensalidade.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível registrar o pagamento da mensalidade.");
         }
 
         log.info("Iniciando processo de registrar o pagamento da mensalidade {} do usuário {}", mensalidadeId, usuarioId);

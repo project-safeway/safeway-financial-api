@@ -3,6 +3,7 @@ package com.safeway.financial.application.usecases.pagamento.impl;
 import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.domain.entities.Pagamento;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.PagamentoNotFoundException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -59,7 +61,7 @@ class BuscarPagamentoPorIdUseCaseImplTest {
             assertThat(resultado).isNotNull();
             assertThat(resultado.id()).isEqualTo(pagamentoId);
             assertThat(resultado.usuarioId()).isEqualTo(usuarioId);
-            assertThat(resultado.valorPagamento()).isEqualTo(150.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
             assertThat(resultado.descricao()).isEqualTo("Pagamento de luz");
             verify(pagamentoRepository).buscarPorId(pagamentoId);
         }
@@ -73,7 +75,7 @@ class BuscarPagamentoPorIdUseCaseImplTest {
         @DisplayName("Deve converter DTO para domain corretamente")
         void deveConverterDtoParaDomain() {
             PagamentoDTO dto = new PagamentoDTO(
-                    pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                    pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
             );
 
             Pagamento pagamento = buscarPagamentoPorIdUseCase.converterParaDomain(dto);
@@ -81,7 +83,7 @@ class BuscarPagamentoPorIdUseCaseImplTest {
             assertThat(pagamento.getId()).isEqualTo(pagamentoId);
             assertThat(pagamento.getUsuarioId()).isEqualTo(usuarioId);
             assertThat(pagamento.getDataPagamento()).isEqualTo(LocalDate.of(2026, 3, 1));
-            assertThat(pagamento.getValorPagamento()).isEqualTo(150.0);
+            assertThat(pagamento.getValorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
             assertThat(pagamento.getDescricao()).isEqualTo("Pagamento de luz");
         }
     }
@@ -96,7 +98,7 @@ class BuscarPagamentoPorIdUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> buscarPagamentoPorIdUseCase.buscarPagamentoPorId(pagamentoId, usuarioId))
-                    .isInstanceOf(RuntimeException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).buscarPorId(any());
@@ -128,7 +130,7 @@ class BuscarPagamentoPorIdUseCaseImplTest {
 
     private Pagamento criarPagamento(UUID donoUsuarioId) {
         return new Pagamento(
-                pagamentoId, donoUsuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                pagamentoId, donoUsuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
         );
     }
 }

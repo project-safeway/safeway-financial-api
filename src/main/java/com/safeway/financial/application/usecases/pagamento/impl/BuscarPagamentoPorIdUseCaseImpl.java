@@ -4,6 +4,7 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.BuscarPagamentoPorIdUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.PagamentoNotFoundException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ public class BuscarPagamentoPorIdUseCaseImpl implements BuscarPagamentoPorIdUseC
 
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário com id: {} está inativo. Operação não permitida.", usuarioId);
-            throw new RuntimeException("Usuário inativo. Não é possível buscar o pagamento.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível buscar o pagamento.");
         }
 
         Pagamento pagamento = pagamentoRepository.buscarPorId(pagamentoId)

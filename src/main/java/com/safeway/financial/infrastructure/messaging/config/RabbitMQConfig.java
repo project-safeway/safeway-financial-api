@@ -55,6 +55,16 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue alunoAtualizadoDLQ() {
+        return QueueBuilder.durable(rabbitMQProperties.getQueues().getAlunoAtualizado() + ".dlq").build();
+    }
+
+    @Bean
+    public Queue alunoInativadoDLQ() {
+        return QueueBuilder.durable(rabbitMQProperties.getQueues().getAlunoInativado() + ".dlq").build();
+    }
+
+    @Bean
     public TopicExchange alunoDLX() {
         return new TopicExchange(rabbitMQProperties.getExchanges().getAluno() + ".dlx");
     }
@@ -65,6 +75,22 @@ public class RabbitMQConfig {
                 .bind(alunoCriadoDLQ())
                 .to(alunoDLX())
                 .with("aluno.criado.dlq");
+    }
+
+    @Bean
+    public Binding alunoAtualizadoDLQBinding() {
+        return BindingBuilder
+                .bind(alunoAtualizadoDLQ())
+                .to(alunoDLX())
+                .with("aluno.atualizado.dlq");
+    }
+
+    @Bean
+    public Binding alunoInativadoDLQBinding() {
+        return BindingBuilder
+                .bind(alunoInativadoDLQ())
+                .to(alunoDLX())
+                .with("aluno.inativado.dlq");
     }
 
     private Queue createQueueWithDLQ(String queueName, String dlqRoutingKey) {
@@ -90,10 +116,9 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue alunoInativadoQueue() {
-        return QueueBuilder.durable(rabbitMQProperties.getQueues().getAlunoInativado())
-                .withArgument("x-dead-letter-exchange", rabbitMQProperties.getExchanges().getAluno() + ".dlx")
-                .withArgument("x-dead-letter-routing-key", "aluno.inativado.dlq")
-                .build();
+        return createQueueWithDLQ(
+                rabbitMQProperties.getQueues().getAlunoInativado(),
+                "aluno.inativado.dlq");
     }
 
     @Bean

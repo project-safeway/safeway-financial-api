@@ -33,4 +33,16 @@ rabbitmq:
     aluno-atualizado: aluno.atualizado
     aluno-inativado: aluno.inativado
 
+jwt:
+  allow-ephemeral-keys: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    rabbit:
+      enabled: false
+
 

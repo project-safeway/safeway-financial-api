@@ -6,6 +6,7 @@ import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadeP
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
 import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import com.safeway.financial.infrastructure.http.adapters.AlunoGatewayAdapter;
 import com.safeway.financial.infrastructure.http.clients.AlunoClient;
@@ -18,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,11 +35,11 @@ class PagarMensalidadeUseCaseImplTest {
     void devePagarUsandoConsultaRealEContratoDoMotoristaSemUsuarioAninhado() {
         AlunoClient client = mock(AlunoClient.class);
         when(client.buscarAluno(alunoId)).thenReturn(new AlunoClient.AlunoResponse(
-                alunoId, "Aluno", 500.0, 15, true, UUID.randomUUID(), usuarioId));
+                alunoId, "Aluno", new BigDecimal("500.00"), 15, true, UUID.randomUUID(), usuarioId));
         when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
         Mensalidade mensalidade = new Mensalidade(
                 mensalidadeId, alunoId, usuarioId, "Aluno", LocalDate.now().plusDays(30),
-                500.0, StatusPagamento.PENDENTE, null, null);
+                new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
         when(mensalidadeRepository.buscarPorId(mensalidadeId)).thenReturn(Optional.of(mensalidade));
         BuscarMensalidadePorIdUseCase consulta = new BuscarMensalidadePorIdUseCaseImpl(
                 mensalidadeRepository, new AlunoGatewayAdapter(client), usuarioGateway);
@@ -47,7 +49,7 @@ class PagarMensalidadeUseCaseImplTest {
         MensalidadeDTO resultado = pagamento.registrarPagamento(mensalidadeId, usuarioId);
 
         assertThat(resultado.status()).isEqualTo(StatusPagamento.PAGO);
-        assertThat(resultado.valorPago()).isEqualTo(500.0);
+        assertThat(resultado.valorPago()).isEqualByComparingTo(new BigDecimal("500.00"));
         verify(mensalidadeRepository).salvar(argThat(salva ->
                 usuarioId.equals(salva.getUsuarioId())
                         && salva.getStatus() == StatusPagamento.PAGO
@@ -96,7 +98,7 @@ class PagarMensalidadeUseCaseImplTest {
 
             assertThat(resultado).isNotNull();
             assertThat(resultado.status()).isEqualTo(StatusPagamento.PAGO);
-            assertThat(resultado.valorPago()).isEqualTo(500.0);
+            assertThat(resultado.valorPago()).isEqualByComparingTo(new BigDecimal("500.00"));
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.now());
             verify(mensalidadeRepository).salvar(any(Mensalidade.class));
         }
@@ -130,7 +132,7 @@ class PagarMensalidadeUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> pagarMensalidadeUseCase.registrarPagamento(mensalidadeId, usuarioId))
-                    .isInstanceOf(MensalidadeWithFinalStatusException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).salvar(any());
@@ -139,8 +141,8 @@ class PagarMensalidadeUseCaseImplTest {
         @Test
         @DisplayName("Deve lançar exceção quando mensalidade já está paga")
         void deveLancarExcecaoQuandoMensalidadeJaPaga() {
-            MensalidadeDTO dto = criarMensalidadeDTO(StatusPagamento.PAGO, 500.0, LocalDate.now());
-            Mensalidade mensalidade = criarMensalidade(StatusPagamento.PAGO, 500.0, LocalDate.now());
+            MensalidadeDTO dto = criarMensalidadeDTO(StatusPagamento.PAGO, new BigDecimal("500.00"), LocalDate.now());
+            Mensalidade mensalidade = criarMensalidade(StatusPagamento.PAGO, new BigDecimal("500.00"), LocalDate.now());
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
@@ -183,17 +185,17 @@ class PagarMensalidadeUseCaseImplTest {
         }
     }
 
-    private MensalidadeDTO criarMensalidadeDTO(StatusPagamento status, Double valorPago, LocalDate dataPagamento) {
+    private MensalidadeDTO criarMensalidadeDTO(StatusPagamento status, BigDecimal valorPago, LocalDate dataPagamento) {
         return new MensalidadeDTO(
-                mensalidadeId, alunoId, "João Silva", 500.0,
+                mensalidadeId, alunoId, "João Silva", new BigDecimal("500.00"),
                 LocalDate.now().plusDays(30), status, valorPago, dataPagamento
         );
     }
 
-    private Mensalidade criarMensalidade(StatusPagamento status, Double valorPago, LocalDate dataPagamento) {
+    private Mensalidade criarMensalidade(StatusPagamento status, BigDecimal valorPago, LocalDate dataPagamento) {
         return new Mensalidade(
                 mensalidadeId, alunoId, "João Silva", LocalDate.now().plusDays(30),
-                500.0, status, dataPagamento, valorPago
+                new BigDecimal("500.00"), status, dataPagamento, valorPago
         );
     }
 }

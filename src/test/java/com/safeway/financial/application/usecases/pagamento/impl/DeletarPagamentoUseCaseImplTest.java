@@ -3,6 +3,7 @@ package com.safeway.financial.application.usecases.pagamento.impl;
 import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.BuscarPagamentoPorIdUseCase;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -51,7 +53,7 @@ class DeletarPagamentoUseCaseImplTest {
         @DisplayName("Deve deletar pagamento com sucesso")
         void deveDeletarPagamentoComSucesso() {
             PagamentoDTO dto = new PagamentoDTO(
-                    pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                    pagamentoId, usuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
             );
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
@@ -75,7 +77,7 @@ class DeletarPagamentoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> deletarPagamentoUseCase.deletarPagamento(pagamentoId, usuarioId))
-                    .isInstanceOf(RuntimeException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).deletar(any());

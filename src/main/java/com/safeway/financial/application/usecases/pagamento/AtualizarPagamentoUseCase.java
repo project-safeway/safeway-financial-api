@@ -2,6 +2,7 @@ package com.safeway.financial.application.usecases.pagamento;
 
 import com.safeway.financial.application.dto.PagamentoDTO;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -11,7 +12,7 @@ public interface AtualizarPagamentoUseCase {
 
     record Input(
             LocalDate dataPagamento,
-            Double valorPagamento,
+            BigDecimal valorPagamento,
             String descricao
     ) {}
 

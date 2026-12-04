@@ -4,7 +4,7 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.RegistrarPagamentoUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -49,7 +50,7 @@ class RegistrarPagamentoUseCaseImplTest {
         @DisplayName("Deve registrar novo pagamento com sucesso")
         void deveRegistrarNovoPagamentoComSucesso() {
             RegistrarPagamentoUseCase.Input input = new RegistrarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                    LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
             );
             Pagamento pagamentoSalvo = new Pagamento(
                     UUID.randomUUID(), usuarioId, input.dataPagamento(),
@@ -64,7 +65,7 @@ class RegistrarPagamentoUseCaseImplTest {
             assertThat(resultado).isNotNull();
             assertThat(resultado.usuarioId()).isEqualTo(usuarioId);
             assertThat(resultado.dataPagamento()).isEqualTo(LocalDate.of(2026, 3, 1));
-            assertThat(resultado.valorPagamento()).isEqualTo(150.0);
+            assertThat(resultado.valorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
             assertThat(resultado.descricao()).isEqualTo("Pagamento de luz");
             verify(pagamentoRepository).salvar(any(Pagamento.class));
         }
@@ -81,7 +82,7 @@ class RegistrarPagamentoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> registrarPagamentoUseCase.registrarNovoPagamento(input, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).salvar(any());
@@ -96,7 +97,7 @@ class RegistrarPagamentoUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando data de pagamento é null")
         void deveLancarExcecaoQuandoDataPagamentoNull() {
             RegistrarPagamentoUseCase.Input input = new RegistrarPagamentoUseCase.Input(
-                    null, 150.0, "Pagamento de luz"
+                    null, new BigDecimal("150.00"), "Pagamento de luz"
             );
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
@@ -122,7 +123,7 @@ class RegistrarPagamentoUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando valor de pagamento é zero")
         void deveLancarExcecaoQuandoValorPagamentoZero() {
             RegistrarPagamentoUseCase.Input input = new RegistrarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 3, 1), 0.0, "Pagamento de luz"
+                    LocalDate.of(2026, 3, 1), BigDecimal.ZERO, "Pagamento de luz"
             );
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
@@ -135,7 +136,7 @@ class RegistrarPagamentoUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando valor de pagamento é negativo")
         void deveLancarExcecaoQuandoValorPagamentoNegativo() {
             RegistrarPagamentoUseCase.Input input = new RegistrarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 3, 1), -50.0, "Pagamento de luz"
+                    LocalDate.of(2026, 3, 1), new BigDecimal("-50.00"), "Pagamento de luz"
             );
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
@@ -148,7 +149,7 @@ class RegistrarPagamentoUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando descrição é null")
         void deveLancarExcecaoQuandoDescricaoNull() {
             RegistrarPagamentoUseCase.Input input = new RegistrarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 3, 1), 150.0, null
+                    LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), null
             );
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
@@ -161,7 +162,7 @@ class RegistrarPagamentoUseCaseImplTest {
         @DisplayName("Deve lançar exceção quando descrição é vazia")
         void deveLancarExcecaoQuandoDescricaoVazia() {
             RegistrarPagamentoUseCase.Input input = new RegistrarPagamentoUseCase.Input(
-                    LocalDate.of(2026, 3, 1), 150.0, "   "
+                    LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "   "
             );
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
@@ -173,7 +174,7 @@ class RegistrarPagamentoUseCaseImplTest {
 
     private RegistrarPagamentoUseCase.Input criarInputValido() {
         return new RegistrarPagamentoUseCase.Input(
-                LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
         );
     }
 }

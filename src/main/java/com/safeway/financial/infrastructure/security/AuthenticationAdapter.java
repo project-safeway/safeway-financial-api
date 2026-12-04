@@ -1,7 +1,7 @@
 package com.safeway.financial.infrastructure.security;
 
 import com.safeway.financial.application.ports.input.AuthenticationPort;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,7 +17,7 @@ public class AuthenticationAdapter implements AuthenticationPort {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new OperationNotAlloyedException("User is not authenticated");
+            throw new OperationNotAllowedException("User is not authenticated");
         }
 
         if (authentication.getPrincipal() instanceof Jwt jwt) {

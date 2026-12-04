@@ -4,12 +4,13 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.RegistrarPagamentoUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Slf4j
@@ -26,7 +27,7 @@ public class RegistrarPagamentoUseCaseImpl implements RegistrarPagamentoUseCase 
 
         if (!usuarioGateway.estaAtivo(usuarioId)) {
             log.error("Usuário de id {} não está ativo.", usuarioId);
-            throw new OperationNotAlloyedException("Usuário inativo. Não é possível registrar o pagamento.");
+            throw new OperationNotAllowedException("Usuário inativo. Não é possível registrar o pagamento.");
         }
 
         validarEstrutura(input);
@@ -49,7 +50,7 @@ public class RegistrarPagamentoUseCaseImpl implements RegistrarPagamentoUseCase 
             throw new IllegalArgumentException("A data de pagamento é obrigatória.");
         }
 
-        if (input.valorPagamento() == null || input.valorPagamento() <= 0) {
+        if (input.valorPagamento() == null || input.valorPagamento().compareTo(BigDecimal.ZERO) <= 0) {
             log.error("Valor de pagamento é inválido: {}", input.valorPagamento());
             throw new IllegalArgumentException("O valor de pagamento deve ser maior que zero.");
         }

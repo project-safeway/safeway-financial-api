@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -57,6 +58,16 @@ public class MensalidadeRepositoryImpl implements MensalidadeRepository {
         return mensalidadeJpaRepository.findByAlunoId(alunoId).stream()
                 .map(mapper::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Page<Mensalidade> buscarPorAlunosIds(
+            Collection<UUID> alunoIds,
+            LocalDate inicio,
+            LocalDate fim,
+            Pageable pageable) {
+        return mensalidadeJpaRepository.findByAlunoIdsNoPeriodo(alunoIds, inicio, fim, pageable)
+                .map(mapper::toDomain);
     }
 
     @Override

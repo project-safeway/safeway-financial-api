@@ -5,7 +5,8 @@ import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.mensalidade.BuscarMensalidadePorIdUseCase;
 import com.safeway.financial.domain.entities.Mensalidade;
 import com.safeway.financial.domain.enums.StatusPagamento;
-import com.safeway.financial.domain.exceptions.OperationNotAlloyedException;
+import com.safeway.financial.domain.exceptions.MensalidadeWithFinalStatusException;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.exceptions.ValorDescontoNotValidException;
 import com.safeway.financial.domain.repositories.MensalidadeRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -57,9 +59,9 @@ class AplicarDescontoUseCaseImplTest {
         @Test
         @DisplayName("Deve aplicar desconto com sucesso")
         void deveAplicarDescontoComSucesso() {
-            Double valorDesconto = 50.0;
-            MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.PENDENTE, null, null);
-            Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.PENDENTE, null, null);
+            BigDecimal valorDesconto = new BigDecimal("50.00");
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
@@ -69,7 +71,44 @@ class AplicarDescontoUseCaseImplTest {
             MensalidadeDTO resultado = aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, valorDesconto, usuarioId);
 
             assertThat(resultado).isNotNull();
-            assertThat(resultado.valorMensalidade()).isEqualTo(450.0);
+            assertThat(resultado.valorMensalidade()).isEqualByComparingTo(new BigDecimal("450.00"));
+            verify(mensalidadeRepository).salvar(any(Mensalidade.class));
+        }
+
+        @Test
+        @DisplayName("Deve aplicar desconto com precisão decimal exata sem erro de ponto flutuante")
+        void deveAplicarDescontoComPrecisaoDecimalExata() {
+            BigDecimal valorDesconto = new BigDecimal("0.05");
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("100.10"), StatusPagamento.PENDENTE, null, null);
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("100.10"), StatusPagamento.PENDENTE, null, null);
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+            when(mensalidadeRepository.salvar(any(Mensalidade.class))).thenReturn(mensalidade);
+
+            MensalidadeDTO resultado = aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, valorDesconto, usuarioId);
+
+            assertThat(resultado.valorMensalidade()).isEqualTo(new BigDecimal("100.05"));
+            verify(mensalidadeRepository).salvar(any(Mensalidade.class));
+        }
+
+        @Test
+        @DisplayName("Deve aplicar desconto com sucesso em mensalidade atrasada")
+        void deveAplicarDescontoEmMensalidadeAtrasada() {
+            BigDecimal valorDesconto = new BigDecimal("50.00");
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("500.00"), StatusPagamento.ATRASADO, null, null);
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("500.00"), StatusPagamento.ATRASADO, null, null);
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+            when(mensalidadeRepository.salvar(any(Mensalidade.class))).thenReturn(mensalidade);
+
+            MensalidadeDTO resultado = aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, valorDesconto, usuarioId);
+
+            assertThat(resultado).isNotNull();
+            assertThat(resultado.valorMensalidade()).isEqualByComparingTo(new BigDecimal("450.00"));
             verify(mensalidadeRepository).salvar(any(Mensalidade.class));
         }
     }
@@ -83,8 +122,8 @@ class AplicarDescontoUseCaseImplTest {
         void deveLancarExcecaoQuandoUsuarioInativo() {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
-            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, 50.0, usuarioId))
-                    .isInstanceOf(OperationNotAlloyedException.class)
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, new BigDecimal("50.00"), usuarioId))
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(mensalidadeRepository, never()).salvar(any());
@@ -107,7 +146,7 @@ class AplicarDescontoUseCaseImplTest {
         void deveLancarExcecaoQuandoValorDescontoZero() {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
-            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, 0.0, usuarioId))
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, BigDecimal.ZERO, usuarioId))
                     .isInstanceOf(ValorDescontoNotValidException.class)
                     .hasMessageContaining("maior que zero");
         }
@@ -117,7 +156,7 @@ class AplicarDescontoUseCaseImplTest {
         void deveLancarExcecaoQuandoValorDescontoNegativo() {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
 
-            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, -10.0, usuarioId))
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, new BigDecimal("-10.00"), usuarioId))
                     .isInstanceOf(ValorDescontoNotValidException.class)
                     .hasMessageContaining("maior que zero");
         }
@@ -125,9 +164,9 @@ class AplicarDescontoUseCaseImplTest {
         @Test
         @DisplayName("Deve lançar exceção quando valor do desconto é maior ou igual ao valor da mensalidade")
         void deveLancarExcecaoQuandoDescontoMaiorOuIgualAoValor() {
-            Double valorDesconto = 500.0;
-            MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.PENDENTE, null, null);
-            Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.PENDENTE, null, null);
+            BigDecimal valorDesconto = new BigDecimal("500.00");
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
@@ -143,9 +182,9 @@ class AplicarDescontoUseCaseImplTest {
         @Test
         @DisplayName("Deve lançar exceção quando valor do desconto é maior que o valor da mensalidade")
         void deveLancarExcecaoQuandoDescontoMaiorQueValor() {
-            Double valorDesconto = 600.0;
-            MensalidadeDTO dto = criarMensalidadeDTO(500.0, StatusPagamento.PENDENTE, null, null);
-            Mensalidade mensalidade = criarMensalidade(500.0, StatusPagamento.PENDENTE, null, null);
+            BigDecimal valorDesconto = new BigDecimal("600.00");
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("500.00"), StatusPagamento.PENDENTE, null, null);
 
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
             when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
@@ -154,16 +193,50 @@ class AplicarDescontoUseCaseImplTest {
             assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, valorDesconto, usuarioId))
                     .isInstanceOf(ValorDescontoNotValidException.class);
         }
+
+        @Test
+        @DisplayName("Deve lançar exceção quando mensalidade já está paga")
+        void deveLancarExcecaoQuandoMensalidadeJaPaga() {
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("500.00"), StatusPagamento.PAGO, new BigDecimal("500.00"), LocalDate.now());
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("500.00"), StatusPagamento.PAGO, new BigDecimal("500.00"), LocalDate.now());
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, new BigDecimal("50.00"), usuarioId))
+                    .isInstanceOf(MensalidadeWithFinalStatusException.class)
+                    .hasMessageContaining("paga");
+
+            verify(mensalidadeRepository, never()).salvar(any());
+        }
+
+        @Test
+        @DisplayName("Deve lançar exceção quando mensalidade já está cancelada")
+        void deveLancarExcecaoQuandoMensalidadeCancelada() {
+            MensalidadeDTO dto = criarMensalidadeDTO(new BigDecimal("500.00"), StatusPagamento.CANCELADO, null, null);
+            Mensalidade mensalidade = criarMensalidade(new BigDecimal("500.00"), StatusPagamento.CANCELADO, null, null);
+
+            when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(true);
+            when(buscarMensalidadePorIdUseCase.buscarMensalidadePorId(mensalidadeId, usuarioId)).thenReturn(dto);
+            when(buscarMensalidadePorIdUseCase.converterParaDomain(dto, usuarioId)).thenReturn(mensalidade);
+
+            assertThatThrownBy(() -> aplicarDescontoUseCase.aplicarDesconto(mensalidadeId, new BigDecimal("50.00"), usuarioId))
+                    .isInstanceOf(MensalidadeWithFinalStatusException.class)
+                    .hasMessageContaining("cancelada");
+
+            verify(mensalidadeRepository, never()).salvar(any());
+        }
     }
 
-    private MensalidadeDTO criarMensalidadeDTO(Double valor, StatusPagamento status, Double valorPago, LocalDate dataPagamento) {
+    private MensalidadeDTO criarMensalidadeDTO(BigDecimal valor, StatusPagamento status, BigDecimal valorPago, LocalDate dataPagamento) {
         return new MensalidadeDTO(
                 mensalidadeId, alunoId, "João Silva", valor,
                 LocalDate.now().plusDays(30), status, valorPago, dataPagamento
         );
     }
 
-    private Mensalidade criarMensalidade(Double valor, StatusPagamento status, Double valorPago, LocalDate dataPagamento) {
+    private Mensalidade criarMensalidade(BigDecimal valor, StatusPagamento status, BigDecimal valorPago, LocalDate dataPagamento) {
         return new Mensalidade(
                 mensalidadeId, alunoId, "João Silva", LocalDate.now().plusDays(30),
                 valor, status, dataPagamento, valorPago

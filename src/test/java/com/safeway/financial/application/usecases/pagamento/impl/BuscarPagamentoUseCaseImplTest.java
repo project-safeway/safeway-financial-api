@@ -4,6 +4,7 @@ import com.safeway.financial.application.dto.PagamentoDTO;
 import com.safeway.financial.application.ports.output.UsuarioGateway;
 import com.safeway.financial.application.usecases.pagamento.BuscarPagamentoUseCase;
 import com.safeway.financial.domain.entities.Pagamento;
+import com.safeway.financial.domain.exceptions.OperationNotAllowedException;
 import com.safeway.financial.domain.repositories.PagamentoRepository;
 import com.safeway.financial.domain.specifications.PagamentoSpecification;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -72,7 +74,7 @@ class BuscarPagamentoUseCaseImplTest {
             assertThat(resultado).isNotNull();
             assertThat(resultado.getContent()).hasSize(1);
             assertThat(resultado.getContent().getFirst().usuarioId()).isEqualTo(usuarioId);
-            assertThat(resultado.getContent().getFirst().valorPagamento()).isEqualTo(150.0);
+            assertThat(resultado.getContent().getFirst().valorPagamento()).isEqualByComparingTo(new BigDecimal("150.00"));
             verify(pagamentoRepository).buscar(any(PagamentoSpecification.class), eq(pageable));
         }
 
@@ -101,8 +103,8 @@ class BuscarPagamentoUseCaseImplTest {
                     usuarioId,
                     LocalDate.of(2026, 1, 1),
                     LocalDate.of(2026, 12, 31),
-                    100.0,
-                    500.0,
+                    new BigDecimal("100.00"),
+                    new BigDecimal("500.00"),
                     "luz"
             );
             Pagamento pagamento = criarPagamento();
@@ -126,7 +128,7 @@ class BuscarPagamentoUseCaseImplTest {
             );
             Pagamento p1 = criarPagamento();
             Pagamento p2 = new Pagamento(
-                    UUID.randomUUID(), usuarioId, LocalDate.of(2026, 2, 15), 200.0, "Pagamento de água"
+                    UUID.randomUUID(), usuarioId, LocalDate.of(2026, 2, 15), new BigDecimal("200.00"), "Pagamento de água"
             );
             Page<Pagamento> pagamentosPage = new PageImpl<>(List.of(p1, p2));
 
@@ -154,7 +156,7 @@ class BuscarPagamentoUseCaseImplTest {
             when(usuarioGateway.estaAtivo(usuarioId)).thenReturn(false);
 
             assertThatThrownBy(() -> buscarPagamentoUseCase.buscarPagamentos(input, pageable))
-                    .isInstanceOf(RuntimeException.class)
+                    .isInstanceOf(OperationNotAllowedException.class)
                     .hasMessageContaining("Usuário inativo");
 
             verify(pagamentoRepository, never()).buscar(any(), any());
@@ -163,7 +165,7 @@ class BuscarPagamentoUseCaseImplTest {
 
     private Pagamento criarPagamento() {
         return new Pagamento(
-                UUID.randomUUID(), usuarioId, LocalDate.of(2026, 3, 1), 150.0, "Pagamento de luz"
+                UUID.randomUUID(), usuarioId, LocalDate.of(2026, 3, 1), new BigDecimal("150.00"), "Pagamento de luz"
         );
     }
 }
